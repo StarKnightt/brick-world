@@ -165,19 +165,19 @@ mirror.
 
 ## Performance
 
-Measured on 2026-12-07 on an RTX 4060 with a Ryzen 5 7600X, at 1920×1080 on the high setting, in
+Measured on 2026-12-08 on an RTX 4060 with a Ryzen 5 7600X, at 1920×1080 on the high setting, in
 headless Chromium on WebGPU, on a desktop with other applications open. `pnpm perf` holds real keys
 down for a 26-second lap of the road while the town builds:
 
 | Drive lap | Result |
 |---|---|
-| Frames | 5,074 |
-| Average | 196 fps |
+| Frames | 5,002 |
+| Average | 193 fps |
 | Median frame | 5.0 ms |
 | 99th percentile | 10.0 ms |
-| Worst frame | 25.0 ms |
+| Worst frame | 25.1 ms |
 | Frames over 20 ms | 1 |
-| Draw calls / triangles | up to 318 / 7.1 million |
+| Draw calls / triangles | up to 318 / 7.0 million |
 
 This browser tops out near 200 fps (an empty page also reads 5 ms), so the median is a ceiling of the
 tool and not the cost of the game. What it does show is that frames arrive well inside the 16.7 ms a
@@ -189,24 +189,27 @@ with no game or recording running. Times are in milliseconds, first run / second
 
 | Shot | Median | 99th percentile | Worst frame | Frames over 20 ms |
 |---|---|---|---|---|
-| Over the table | 5.1 / 10.0 | 15.1 / 20.0 | 20.1 / 30.0 | 1 / 4 |
-| Fly down | 5.0 / 5.1 | 15.0 / 10.1 | 20.1 / 15.0 | 1 / 0 |
-| First bricks | 5.0 / 5.0 | 5.1 / 5.2 | 5.4 / 25.0 | 0 / 1 |
-| Wheel height | 5.0 / 5.0 | 5.1 / 5.2 | 25.0 / 10.0 | 2 / 0 |
-| Lake road | 5.0 / 5.0 | 5.1 / 10.0 | 10.1 / 24.9 | 0 / 1 |
-| Park | 5.0 / 5.0 | 9.9 / 10.2 | 10.1 / 15.1 | 0 / 0 |
-| Station | 5.0 / 5.0 | 5.1 / 10.1 | 10.0 / 15.0 | 0 / 0 |
-| Harbour | 5.0 / 5.0 | 5.1 / 10.1 | 10.0 / 10.2 | 0 / 0 |
-| Whole table | 5.0 / 5.0 | 10.1 / 14.9 | 10.2 / 20.1 | 0 / 2 |
+| Over the table | 5.1 / 5.1 | 15.0 / 15.0 | 25.0 / 20.0 | 2 / 0 |
+| Fly down | 5.0 / 5.0 | 10.1 / 10.1 | 15.1 / 15.1 | 0 / 0 |
+| First bricks | 5.0 / 5.0 | 5.1 / 5.1 | 10.0 / 10.1 | 0 / 0 |
+| Wheel height | 5.0 / 5.0 | 5.1 / 5.1 | 20.0 / 25.0 | 0 / 1 |
+| Lake road | 5.0 / 5.0 | 5.1 / 5.1 | 10.0 / 10.1 | 0 / 0 |
+| Park | 5.0 / 5.0 | 10.1 / 10.1 | 15.0 / 15.1 | 0 / 0 |
+| Station | 5.0 / 5.0 | 10.0 / 10.0 | 10.1 / 10.2 | 0 / 0 |
+| Harbour | 5.0 / 5.0 | 5.2 / 5.2 | 14.9 / 10.1 | 0 / 0 |
+| Whole table | 5.0 / 5.0 | 10.1 / 10.1 | 15.1 / 15.1 | 0 / 0 |
 
-That is 4 frames over 20 ms out of 16,507 in the first run and 8 out of 15,243 in the second. The wide
-flights over the whole town are the heaviest. Earlier timing runs had shown stalls as long as 1.5 s,
-some of them while a game shared the card; neither of these runs had one.
+That is 2 frames over 20 ms out of 16,385 in the first run and 1 out of 16,396 in the second. The wide
+flight over the town is the heaviest. Earlier timing runs had shown stalls as long as 1.5 s, some of
+them while a game shared the card; neither of these runs had one.
 
 ![The whole table from above](media/07-whole-table.webp)
 
 ## What is not good enough yet
 
+- **Loading can hold still for a moment.** On the live page the loading screen stopped drawing for
+  about a second and a half while the first shaders compiled, in a headless test browser. The local
+  file paused for a third of that, and why they differ is not known.
 - **Phones were only emulated.** The touch controls and layouts were tested in Chromium's phone mode
   on the desktop card. No frame rate has been measured on a real phone.
 - **Old stalls are not explained.** Some earlier timing runs of the tour stalled for up to 1.5 s. Two

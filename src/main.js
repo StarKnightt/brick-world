@@ -81,7 +81,9 @@ async function boot() {
 
   addEventListener('resize', resize);
   game.resize(innerWidth, innerHeight);
-  loader.set(0.5, 'warming up the sun');
+  // the words change but no bricks drop here: the first shader compiles can stop the screen drawing for
+  // a second or more, and bricks would hang in mid-air
+  loader.set(0.32, 'warming up the sun');
   await painted();
 
   // warm up: draw one frame with everything present so no shader compiles in the middle of a build
