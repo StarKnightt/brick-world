@@ -36,7 +36,10 @@ async function boot() {
     loader.fail('this browser could not start 3D graphics (WebGPU or WebGL 2)');
     throw e;
   }
-  loader.set(0.32, 'sorting the colours');
+  // Building the town and the first shader compiles can each stop the screen drawing, the second for more
+  // than a second. So: let the falling bricks land first, and change only the words until it is over.
+  loader.set(0.2, 'sorting the colours');
+  await loader.settled();
   await painted();
 
   const audio = createAudio({ record: capture });
@@ -81,9 +84,7 @@ async function boot() {
 
   addEventListener('resize', resize);
   game.resize(innerWidth, innerHeight);
-  // the words change but no bricks drop here: the first shader compiles can stop the screen drawing for
-  // a second or more, and bricks would hang in mid-air
-  loader.set(0.32, 'warming up the sun');
+  loader.set(0.2, 'warming up the sun');
   await painted();
 
   // warm up: draw one frame with everything present so no shader compiles in the middle of a build

@@ -133,12 +133,13 @@
     return b;
   };
   var bricks = plan.map(function (p) { return house.appendChild(make(p)); });
-  var placed = 0, waiting = null, label = note.textContent, over = false, failed = false;
+  var placed = 0, waiting = null, label = note.textContent, over = false, failed = false, landed = 0;
   function drop(count, gap) {
     for (var i = 0; placed < count; placed++, i++) {
       bricks[placed].style.setProperty('--d', (i * gap) + 'ms');
       bricks[placed].classList.add('in');
     }
+    if (i) landed = performance.now() + (i - 1) * gap + 400;
     if (waiting) { waiting.remove(); waiting = null; }
     if (placed < plan.length) {
       waiting = house.appendChild(make(plan[placed]));
@@ -154,6 +155,11 @@
       note.textContent = label + ' · ' + Math.round(f * 100) + '%';
       var count = Math.min(plan.length - 1, Math.floor(f * plan.length));
       if (count > placed) drop(count, 55);
+    },
+    // resolves once the bricks on their way have landed
+    settled: function () {
+      var wait = document.documentElement.classList.contains('nohud') ? 0 : landed - performance.now();
+      return new Promise(function (resolve) { setTimeout(resolve, Math.max(0, wait)); });
     },
     // the last bricks land, then the screen melts into the town; reveal() runs as that starts
     done: function (reveal) {
