@@ -1,0 +1,23 @@
+{
+  "name": "brick-world",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node tools/publish.mjs",
+    "preview": "node tools/serve.mjs",
+    "check": "node tools/check.mjs",
+    "perf": "node tools/perf.mjs",
+    "shot": "node tools/shot.mjs",
+    "video": "node tools/record.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2",
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

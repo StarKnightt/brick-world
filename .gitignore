@@ -1,0 +1,16 @@
+node_modules/
+dist/
+refs/
+.world-check/
+.shots/
+.perf/
+*.log
+*.mp4
+*.wav
+media/cinematic/
+media/stills/
+PROGRESS.md
+DONE.md
+PROMPT.md
+start.ps1
+refs-plan.json
