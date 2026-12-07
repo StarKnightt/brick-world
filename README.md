@@ -7,7 +7,7 @@ A small steam train runs round the edge, boats cross a lake of clear blue tiles,
 walk about and wave. The bricks, the people, the room behind the table, the music and every click are
 all made in code. There are no image files, 3D models or audio recordings behind any of it.
 
-![Shots from the film: a house assembling, the lake road, the park, the station, the harbour and the whole table](media/reel.webp)
+![Shots from the film: a house assembling, the car up close, the park, the station, the harbour, a flight over the town and the whole table](media/reel.webp)
 
 *Cuts from the film, which `tools/record.mjs` draws frame by frame from the running game. Nothing in
 it is composited and nothing is retouched.*
@@ -24,7 +24,7 @@ it is composited and nothing is retouched.*
 
 **Play it: https://starknightt.github.io/brick-world/**
 
-For a hands-off tour, [`?director=0`](https://starknightt.github.io/brick-world/?director=0) plays six
+For a hands-off tour, [`?director=0`](https://starknightt.github.io/brick-world/?director=0) plays nine
 shots in a loop, and adding `&hud=0` hides every piece of interface.
 
 It runs on WebGPU and falls back to WebGL 2. It was built and measured on an RTX 4060. Phones get a
@@ -58,7 +58,7 @@ build fails if the page asks for an external script or stylesheet.
 | **W** / **S** or up / down | Drive and reverse |
 | **A** / **D** or left / right | Steer |
 | **Space** | Brake |
-| Drag | Look around |
+| Click, then move the mouse | Look around. The click locks the pointer and **Esc** frees it. If a browser refuses the lock, drag instead |
 | **C** or the camera button | Cinematic tour. Press again, or touch the wheel keys, to take the car back |
 | **N** | Next shot of the tour |
 | **R** or the red button | Knock it all down and build it again |
@@ -71,7 +71,7 @@ right side to look. The three brick buttons do the rest.
 | URL option | Effect |
 |---|---|
 | `hud=0` | No interface at all, for recording |
-| `director=0..5` | Starts the tour at that shot; add `hold` to stay on it |
+| `director=0..8` | Starts the tour at that shot; add `hold` to stay on it |
 | `quality=high` / `medium` / `low` | Overrides the automatic setting |
 | `webgl` | Uses the WebGL 2 path |
 | `mirror=0` | Turns the lake's mirror off |
@@ -82,11 +82,14 @@ right side to look. The three brick buttons do the rest.
 
 ![Two finished houses with window boxes, a lamp by each door and flowers on the corner](media/02-two-houses.webp)
 
-## The six shots
+## The nine shots
 
 | Shot | What happens in it |
 |---|---|
+| Over the table | A high flight across the finished town, the train running its loop |
+| Fly down | From high above into the main street, whose houses finish as the camera arrives |
 | First bricks | A macro of one house going up course by course, then its neighbour and the street furniture |
+| Wheel height | Low and close behind the red car, each house going up just ahead of it |
 | Lake road | The camera rides beside the red car while the street assembles ahead of it |
 | Park | A fountain, then trees, benches and flower beds drop into the green, and two houses behind |
 | Station | The platform and station building assemble, and the train rolls in |
@@ -105,8 +108,9 @@ right side to look. The three brick buttons do the rest.
 - **Trees** stacked from round green plates, firs from cones, reeds and rocks along the shore.
 - **Traffic:** four town cars that stop for you, hang back when they are behind you, and hurry on when
   you tail them.
-- **A steam train** with two coaches that waits at the platform, whistles and puffs white round
-  pieces from its chimney.
+- **A steam train** with two coaches that is out on the line when you arrive, sets off with a whistle
+  when you do, stops at the platform each lap and puffs white round pieces from its chimney.
+- **A loading screen** where a little brick house goes up as the town gets ready.
 - **Two boats**, one moored and one circling with a wake of white round pieces.
 - **Little people** who walk, sit, wait for the train, wave, and hop out of the way of your bumper.
 - **The room:** a sunlit window, a bookshelf, fairy lights, tubs of spare bricks and loose pieces on
@@ -206,8 +210,8 @@ tour table here. `node tools/perf.mjs --tour` prints one.
 
 ## The film
 
-`pnpm video` records the six shots as separate clips and one 60-second cut into `media/cinematic/`,
-with no screen recording. Each frame is drawn at 3840×2160 and scaled to 1920×1080 while the town
+`pnpm video` records the nine shots as separate clips into `media/cinematic/`, and cuts a 60-second
+film from them that ends on the reveal, with no screen recording. Each frame is drawn at 3840×2160 and scaled to 1920×1080 while the town
 advances exactly 1/60 s, then encoded at 60 fps with NVENC. The game logs every sound it makes, and
 the same synthesiser renders them again offline, so picture and sound stay in step. The video files
 are not in the repository.
@@ -224,7 +228,7 @@ opens a window) and stop if they are not on the NVIDIA GPU. They were written fo
 | `pnpm perf` | Drives a lap with real key presses, times the frames, then tests walls, water and table edges |
 | `pnpm video` | Records the clips and the cut |
 | `node tools/media.mjs` | Cuts the pictures on this page from the clips |
-| `node tools/storyboard.mjs` | A contact sheet of the six shots |
+| `node tools/storyboard.mjs` | A contact sheet of the tour's shots |
 | `pnpm shot --shot "name\|query\|ms"` | Quick screenshots |
 
 ## Layout
@@ -238,7 +242,7 @@ src/
   world/        layout, houses, nature, props, ground and track, the town
   build/        what falls when, and the pools it falls into
   actors/       car, traffic, train, boats, people
-  camera/       chase camera and the six-shot director
+  camera/       chase camera and the tour director
   render/       renderer, materials, lights, room, table, lens
   audio/        the synthesised soundtrack
   ui/           controls and HUD

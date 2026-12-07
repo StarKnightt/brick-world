@@ -8,6 +8,7 @@ import { C } from '../bricks/colors.js';
 import { mulberry32 } from '../core/rng.js';
 
 const VMAX = 11;
+const STROLL = 1.6;
 // distance along the loop where the engine stops: just past the station on the north side
 export const STATION_S = 76 + (24 * Math.PI) / 2 + (26 - (-52));
 
@@ -44,7 +45,8 @@ export function createTrain(scene, kit, wheels, builder) {
   for (let i = 0; i < PUFFS; i++) steam.setMatrixAt(i, zero);
   const rng = mulberry32(808);
 
-  const state = { s: STATION_S, speed: 0, dwell: 6, born: null, spin: 0, puffAt: 0, puffTimer: 0, chuff: 0 };
+  // run: how far to the next stop. stroll: seconds left of dawdling before it sets off properly.
+  const state = { s: STATION_S, run: 0, speed: 0, dwell: 6, born: null, stroll: 0, toot: false, spin: 0, puffAt: 0, puffTimer: 0, chuff: 0 };
   const events = []; // 'whistle' | 'chuff' this frame
 
   const a = [0, 0, 0, 0], b = [0, 0, 0, 0];
@@ -75,6 +77,7 @@ export function createTrain(scene, kit, wheels, builder) {
 
   function update(dt, time, ready, onAppear) {
     events.length = 0;
+    if (state.toot) { state.toot = false; events.push('whistle'); }
     if (state.born === null) {
       if (cars.every((c) => ready(c.x, c.z, state.s + c.offset))) {
         state.born = time;
@@ -84,19 +87,19 @@ export function createTrain(scene, kit, wheels, builder) {
         for (const c of cars) c.wheels.set(0, 0, false);
       }
     } else if (time - state.born > 3.2) {
-      let ahead = (STATION_S - state.s) % L;
-      if (ahead < 0) ahead += L;
       if (state.dwell > 0) {
         state.dwell -= dt;
         state.speed = 0;
-        if (state.dwell <= 0) { state.dwell = 0; state.s += 0.05; events.push('whistle'); }
+        if (state.dwell <= 0) { state.dwell = 0; state.run = L; events.push('whistle'); }
       } else {
         // brake to a stop at the platform
-        const limit = ahead < L - 1 ? Math.sqrt(2 * 2.6 * Math.max(0, ahead)) + 0.35 : VMAX;
-        state.speed = Math.min(VMAX, limit, state.speed + 2.2 * dt);
-        if (ahead < 0.2 || ahead > L - 0.06) {
-          state.s = STATION_S; state.speed = 0; state.dwell = 9;
-        } else state.s += state.speed * dt;
+        state.stroll = Math.max(0, state.stroll - dt);
+        const top = state.stroll > 0 ? STROLL : VMAX;
+        state.speed = Math.min(top, Math.sqrt(2 * 2.6 * state.run) + 0.35, state.speed + 2.2 * dt);
+        const step = Math.min(state.run, state.speed * dt);
+        state.s += step;
+        state.run -= step;
+        if (state.run <= 0.001) Object.assign(state, { s: STATION_S, run: 0, speed: 0, dwell: 9 });
       }
       // keep rails appearing just ahead of the engine
       if (builder) {
@@ -140,11 +143,25 @@ export function createTrain(scene, kit, wheels, builder) {
   }
 
   function reset(s = STATION_S, dwell = 6) {
-    Object.assign(state, { s, speed: 0, dwell, born: null });
+    const run = (((STATION_S - s) % L) + L) % L;
+    Object.assign(state, { s, run, speed: 0, dwell, born: null, stroll: 0, toot: false });
     for (const c of cars) { c.rig.clear(); c.wheels.set(0, 0, false); }
     cars.forEach(pose);
     for (const p of puffs) p.life = 0;
   }
 
-  return { state, cars, update, circles, reset, events, get loco() { return cars[0]; } };
+  // already built and under way at distance s along the loop
+  function roll(s, speed, time, stroll = 0) {
+    reset(s, 0);
+    Object.assign(state, { born: time - 10, speed, stroll });
+    for (const c of cars) c.rig.build();
+  }
+
+  function setOff() {
+    if (state.stroll <= 0) return;
+    state.stroll = 0;
+    state.toot = true;
+  }
+
+  return { state, cars, update, circles, reset, roll, setOff, events, get loco() { return cars[0]; } };
 }

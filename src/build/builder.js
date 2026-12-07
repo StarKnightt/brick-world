@@ -159,6 +159,14 @@ export class Builder {
     this.pools.flush();
   }
 
+  // rails (and the ground under them) already down at this distance along the loop
+  prebuildTrack(distance) {
+    const L = TRACK.length;
+    const d = ((distance % L) + L) % L;
+    const piece = this.town.structures.find((s) => s.trackS && d >= s.trackS[0] && d < s.trackS[1]);
+    if (piece) this.prebuild(piece);
+  }
+
   // true once the rails under distance s along the loop are down
   trackReady(distance) {
     const L = TRACK.length;

@@ -26,6 +26,8 @@ const TILES_X = (BOUNDS.x1 - BOUNDS.x0) / GROUND_TILE;
 const OPENING_LATER = ['I', 'C', 'B', 'flowers8', 'lamp1', 'hydrant0', 'bush1', 'tree1'];
 // [seconds after the first frame, build, seconds it already had]
 const OPENING_SCRIPT = [[0, 'I', 1.7], [1.3, 'hydrant0', 0], [2.0, 'lamp1', 0], [2.4, 'B', 0]];
+// where the train is when you arrive: on the north-west bend, in sight of the start, headed for the station
+const TRAIN_ENTRY = 105;
 
 export function createGame({ renderer, quality, params, audio }) {
   const scene = new Scene();
@@ -64,6 +66,7 @@ export function createGame({ renderer, quality, params, audio }) {
     camera, post, lights, builder, pools, car, train, traffic, boats, people, point,
     focuses: null,
     prebuild: (test) => builder.prebuildWhere(test),
+    rollTrain: (s, speed) => train.roll(s, speed, state.time),
     names: (test) => town.structures.filter(test).map((s) => s.name),
     start(name, head = 0) {
       const s = town.byName.get(name);
@@ -151,6 +154,9 @@ export function createGame({ renderer, quality, params, audio }) {
       builder.prebuildWhere((s) => s.kind === 'ground' && Math.hypot(s.bounds.x + 24, s.bounds.z - 4) < 58);
       builder.prebuildWhere((s) => !OPENING_LATER.includes(s.name) && s.kind !== 'ground' && Math.hypot(s.bounds.x + 24, s.bounds.z - 14) < 31);
     }
+    // the train dawdles until you first touch the throttle (or half a minute), then runs for good
+    for (let d = TRAIN_ENTRY - 26; d <= TRAIN_ENTRY + 22; d += 6) builder.prebuildTrack(d);
+    train.roll(TRAIN_ENTRY, 1.6, state.time, 30);
     pools.flush();
   }
 
@@ -191,6 +197,7 @@ export function createGame({ renderer, quality, params, audio }) {
     let controls = idle;
     if (driving) {
       controls = input ? input.read() : idle;
+      if (controls.throttle) train.setOff();
       // physics in small steps so walls hold at any frame rate
       const steps = Math.max(1, Math.ceil(dt / (1 / 120)));
       for (let i = 0; i < steps; i++) {
@@ -294,10 +301,7 @@ export function createGame({ renderer, quality, params, audio }) {
 
   // put the train on the move, this far from its stop (used by the fixed motion shot)
   function rollTrain(offset) {
-    train.reset(STATION_S + offset, 0);
-    train.state.born = state.time - 10;
-    train.state.speed = 8;
-    for (const car of train.cars) car.rig.build();
+    train.roll(STATION_S + offset, 8, state.time);
   }
 
   function render() {

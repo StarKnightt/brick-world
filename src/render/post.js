@@ -100,5 +100,16 @@ export function createPost(renderer, scene, camera, quality) {
     blurred.setResolutionScale(scale);
   }
 
-  return { lens, resize, render: () => pipeline.render(), pipeline };
+  // builds the scene's GPU pipelines off to the side, reporting 0..1, so nothing freezes while they compile
+  async function compile(onProgress) {
+    const target = renderer.getRenderTarget();
+    const size = renderer.getDrawingBufferSize(new Vector2());
+    scenePass.renderTarget.samples = quality.samples;
+    scenePass.setSize(size.width, size.height);
+    renderer.setRenderTarget(scenePass.renderTarget);
+    await renderer.compileAsync(scene, camera, null, (e) => onProgress?.(e.loaded / Math.max(1, e.total)));
+    renderer.setRenderTarget(target);
+  }
+
+  return { lens, resize, compile, render: () => pipeline.render(), pipeline };
 }

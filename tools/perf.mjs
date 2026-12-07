@@ -1,7 +1,7 @@
 // Scripted playtest: a real keyboard drives a lap while frame times are logged, then wall, water and
 // bounds checks. Screenshots land in .perf/.
 //   node tools/perf.mjs [--size 1920x1080] [--query quality=low] [--seconds 26] [--tag name]
-//   node tools/perf.mjs --tour        frame times for each of the six cinematic shots instead
+//   node tools/perf.mjs --tour        frame times for each shot of the cinematic tour instead
 import { serve, launch, open, bye, checkShaders, root } from './lib/browser.mjs';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -26,13 +26,13 @@ await open(page, `${url}?nostar&${tour ? 'director=0&hud=0&' : ''}${value('query
 if (tour) {
   await page.evaluate(() => {
     const g = window.__game;
-    window.__rows = Array.from({ length: 6 }, () => ({ name: '', ft: [], slow: [], calls: 0, tris: 0 }));
+    window.__rows = Array.from({ length: g.director.count }, () => ({ name: '', ft: [], slow: [], calls: 0, tris: 0 }));
     g.director.enter(0);
     let last = performance.now(), skip = 2, shot = 0;
     const tick = (now) => {
       const i = g.director.state.index;
       if (i !== shot) {
-        if (shot === 5 && i === 0) { window.__done = true; return; }
+        if (shot === g.director.count - 1 && i === 0) { window.__done = true; return; }
         shot = i; skip = 1;
       }
       const row = window.__rows[i];
@@ -49,7 +49,7 @@ if (tour) {
     };
     requestAnimationFrame(tick);
   });
-  await page.waitForFunction(() => window.__done, null, { timeout: 240000, polling: 500 });
+  await page.waitForFunction(() => window.__done, null, { timeout: 360000, polling: 500 });
   const rows = await page.evaluate(() => window.__rows);
   const stats = (ft) => {
     const a = [...ft].sort((x, y) => x - y);

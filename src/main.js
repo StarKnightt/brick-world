@@ -2,7 +2,7 @@ import { createRenderer, pickQuality } from './render/renderer.js';
 import { createGame } from './game.js';
 import { createAudio } from './audio/audio.js';
 import { createInput } from './ui/input.js';
-import { createHUD, createLoader } from './ui/hud.js';
+import { createHUD } from './ui/hud.js';
 import { installCapture } from './capture/record.js';
 import { installWorldTaste } from './world-taste-hook.js';
 
@@ -19,19 +19,25 @@ const CAMERAS = {
   motion: { position: [31, 8, -75], target: [12, 3, -58], fov: 36, lens: { deep: 1.3 }, train: -14 },
 };
 
+// the loading screen is plain HTML in index.html, up before this script has even arrived
+const loader = window.__loader;
+// let what has just changed on it reach the screen before the next long stretch (a hidden tab gets no frames)
+const painted = () => new Promise((r) => { setTimeout(r, 120); requestAnimationFrame(() => setTimeout(r, 0)); });
+
 async function boot() {
-  const loader = showHUD && !capture ? createLoader() : null;
+  loader.set(0.2, 'finding the baseplates');
+  await painted();
   const canvas = document.getElementById('view');
   const quality = pickQuality(params);
   let renderer, gpu;
   try {
     ({ renderer, gpu } = await createRenderer(canvas, quality, params));
   } catch (e) {
-    loader?.fail('this browser could not start 3D graphics (WebGPU or WebGL 2)');
+    loader.fail('this browser could not start 3D graphics (WebGPU or WebGL 2)');
     throw e;
   }
-  // let the loader paint before the town is compiled
-  await new Promise((r) => setTimeout(r, 30));
+  loader.set(0.32, 'sorting the colours');
+  await painted();
 
   const audio = createAudio({ record: capture });
   const game = createGame({ renderer, quality, params, audio });
@@ -64,10 +70,19 @@ async function boot() {
     hud = createHUD({ onAction: action, touch });
     hud.setSound(!audio.muted);
   }
-  const input = createInput(canvas, { onAction: action, onGesture: () => audio.unlock(), stick: hud?.stick });
+  const input = createInput(canvas, {
+    onAction: action,
+    onGesture: () => audio.unlock(),
+    onLock: (lock) => hud?.setLock(lock),
+    canLook: () => game.state.mode === 'drive' && !game.state.free,
+    stick: hud?.stick,
+  });
+  hud?.setLock(input.lock);
 
   addEventListener('resize', resize);
   game.resize(innerWidth, innerHeight);
+  loader.set(0.5, 'warming up the sun');
+  await painted();
 
   // warm up: draw one frame with everything present so no shader compiles in the middle of a build
   game.restart({ everything: true });
@@ -75,6 +90,9 @@ async function boot() {
   game.camera.position.set(-70, 60, 100);
   game.camera.lookAt(0, 0, 0);
   game.camera.updateMatrixWorld();
+  await game.post.compile((done) => loader.set(0.5 + done * 0.42, 'warming up the sun'));
+  loader.set(0.94, 'opening the box');
+  await painted();
   game.render();
   await new Promise((r) => setTimeout(r, 0));
   game.restart({ everything: params.has('all') });
@@ -105,9 +123,11 @@ async function boot() {
   });
 
   let frames = 0, last = performance.now();
+  // the town holds still until the loading screen starts to lift, so its first moves are not hidden
+  let revealed = false;
   const fps = [];
   function frame(now) {
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    const dt = revealed ? Math.min(0.05, Math.max(0, (now - last) / 1000)) : 0;
     last = now;
     if (game.director.active) {
       const drive = input.read();
@@ -116,7 +136,7 @@ async function boot() {
     game.simulate(dt * game.state.timeScale, input);
     game.render();
     hud?.update(dt, game.builder.progress, Math.abs(game.car.state.speed) > 2);
-    if (frames === 2) loader?.done();
+    if (frames === 2) loader.done(() => { revealed = true; });
     frames++;
     if (params.has('debug')) {
       fps.push(dt);
@@ -146,5 +166,6 @@ async function boot() {
 
 boot().catch((e) => {
   console.error(e);
+  loader.fail('something went wrong while building the town: reload to try again');
   window.__bootError = String(e?.stack ?? e);
 });

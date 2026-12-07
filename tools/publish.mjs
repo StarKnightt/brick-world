@@ -5,7 +5,21 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.resolve(fileURLToPath(import.meta.url), '../..');
-const html = readFileSync(path.join(root, 'dist', 'index.html'), 'utf8');
+let html = readFileSync(path.join(root, 'dist', 'index.html'), 'utf8');
+
+// Vite puts the inlined game in <head>. Move it to the end of <body> (a module still runs after parsing),
+// so the loading screen can paint while the rest of the file is still downloading.
+const start = html.indexOf('<script type="module"');
+const end = html.indexOf('</script>', start) + '</script>'.length;
+const head = html.indexOf('</head>');
+if (start < 0 || start > head) {
+  console.error('publish refused: the game script is not where it was expected');
+  process.exit(1);
+}
+const game = html.slice(start, end);
+html = html.slice(0, start) + html.slice(end);
+const close = html.lastIndexOf('</body>');
+html = html.slice(0, close) + game + '\n' + html.slice(close);
 
 const problems = [];
 if (/<script[^>]+\ssrc=/i.test(html)) problems.push('a script is loaded from a separate file');

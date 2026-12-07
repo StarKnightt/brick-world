@@ -1,4 +1,5 @@
-// The cinematic tour: six shots, each of which sets the town up and lets part of it assemble on camera.
+// The cinematic tour: over the table, down into the street, close to the bricks, and out again for the
+// reveal. Each shot sets the town up and most let part of it assemble on camera.
 import { Vector3 } from 'three/webgpu';
 import { ROAD_LOOP } from '../world/layout.js';
 import { STATION_S } from '../actors/train.js';
@@ -27,6 +28,44 @@ const around = (x, z, r, except = []) => (s) => !except.includes(s.name) && Math
 
 export const SHOTS = [
   {
+    name: 'flyover',
+    title: 'Over the table',
+    duration: 10,
+    lens: { deep: 1.7, near: 0.8, far: 0.9, tilt: 1 },
+    shadow: 115,
+    setup(w) {
+      w.prebuild(() => true);
+      w.car.drivePath(ROAD_LOOP, 15, 20, 2.4);
+      w.rollTrain(100, 11);
+    },
+    position: spline([v(108, 58, 78), v(66, 66, 112), v(-6, 66, 122), v(-78, 54, 96)]),
+    target: spline([v(12, 0, -6), v(4, 0, -4), v(-10, 0, -2), v(-22, 0, -4)]),
+    fov: [38, 36],
+    focus: (w) => w.camera.position.distanceTo(w.point.set(-4, 3, 2)),
+  },
+  {
+    name: 'fly-down',
+    title: 'Down into the street',
+    duration: 10,
+    lens: { deep: 1.5, near: 0.9, far: 1, tilt: 1 },
+    shadow: 70,
+    setup(w) {
+      const later = ['I', 'J', 'B', 'C', 'flowers8', 'hydrant0', 'lamp1', 'bush1'];
+      w.prebuild((s) => !later.includes(s.name));
+      w.car.park(-19.4, 27, Math.PI);
+      w.rollTrain(105, 8);
+    },
+    // the street finishes itself just as the camera arrives in it
+    script: [
+      [3.2, (w) => w.start('C')], [4.0, (w) => w.start('B')], [5.2, (w) => w.start('I')], [6.0, (w) => w.start('J')],
+      [7.4, (w) => w.start('hydrant0')], [7.8, (w) => w.start('lamp1')], [8.2, (w) => w.start('flowers8')], [8.6, (w) => w.start('bush1')],
+    ],
+    position: spline([v(34, 82, 128), v(-8, 52, 102), v(-26, 22, 70), v(-23, 8.2, 47)]),
+    target: spline([v(-4, 0, -4), v(-12, 1, 4), v(-17, 2.5, 14), v(-18.5, 3.2, 20)]),
+    fov: [40, 34],
+    focus: (w) => w.camera.position.distanceTo(w.point.set(-17, 3, 22)),
+  },
+  {
     name: 'first-bricks',
     title: 'A house builds itself',
     duration: 10,
@@ -44,6 +83,39 @@ export const SHOTS = [
     target: spline([v(-11, 2.0, 20.5), v(-10.5, 4.2, 20.5), v(-10, 5, 22), v(-9, 4.5, 24)]),
     fov: [32, 36],
     focus: (w) => w.camera.position.distanceTo(w.point.set(-12.5, 4, 20.5)),
+  },
+  {
+    name: 'car-macro',
+    title: 'At wheel height',
+    duration: 10,
+    lens: { deep: 0.8, near: 1.1, far: 1, tilt: 0.8 },
+    shadow: 40,
+    setup(w) {
+      const later = ['I', 'B', 'J', 'C', 'A', 'hydrant0', 'lamp1', 'flowers8'];
+      w.prebuild((s) => s.kind === 'ground' && Math.hypot(s.bounds.x + 16, s.bounds.z - 4) < 64);
+      w.prebuild(around(-16, 6, 48, later));
+      w.car.drivePath(ROAD_LOOP, 6.5, 0, 2.65);
+      // the camera rides in the other lane
+      w.traffic.show(false);
+    },
+    // each house goes up just ahead of the car
+    script: [[0, (w) => w.start('I', 0.6)], [0.4, (w) => w.start('lamp1')], [1.6, (w) => w.start('B')], [2.2, (w) => w.start('hydrant0')], [3.2, (w) => w.start('A')], [3.8, (w) => w.start('flowers8')], [5.0, (w) => w.start('J')], [5.6, (w) => w.start('C')]],
+    chase: true,
+    fov: [34, 34],
+    // low on the rear quarter, sliding in behind, with the street assembling ahead of the car
+    position(u, out, w) {
+      const c = w.car.state;
+      const e = easeInOut(u);
+      const side = lerp(-6.4, -3.2, e), back = lerp(9.5, 14.5, e), up = lerp(2.2, 3.6, e);
+      const fx = Math.sin(c.heading), fz = Math.cos(c.heading);
+      return out.set(c.x - fx * back - fz * side, c.y + up, c.z - fz * back + fx * side);
+    },
+    target(u, out, w) {
+      const c = w.car.state;
+      const ahead = lerp(0.8, 5, easeInOut(u));
+      return out.set(c.x + Math.sin(c.heading) * ahead, c.y + 2.2, c.z + Math.cos(c.heading) * ahead);
+    },
+    focus: (w) => w.camera.position.distanceTo(w.car.root.position),
   },
   {
     name: 'main-street',
@@ -220,7 +292,7 @@ export function createDirector(world) {
   }
 
   return {
-    start, stop, update, enter, state,
+    start, stop, update, enter, state, count: SHOTS.length,
     next() { enter(state.index + 1); },
     get active() { return state.active; },
     get shot() { return SHOTS[state.index]; },

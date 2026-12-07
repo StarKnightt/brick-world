@@ -1,4 +1,4 @@
-// A small toy-like HUD: a build meter made of bricks, three square brick buttons, a hint, the stick.
+// A small toy-like HUD: a build meter made of bricks, three square brick buttons, the hints, the stick.
 const CSS = `
 .bw { position: fixed; z-index: 5; color: #fff8ee; font-weight: 700; text-shadow: 0 1px 3px rgba(40,15,0,.55); pointer-events: none; }
 .bw-meter { left: calc(14px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top)); display: grid; gap: 6px; }
@@ -22,13 +22,11 @@ const CSS = `
 .bw-hint kbd { display: inline-block; min-width: 1.5em; padding: 0 5px; margin: 0 1px; border-radius: 4px; background: #fff4e2; color: #3a1e0e; text-shadow: none; font: 700 12px/1.6 inherit; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
 .bw-stick { width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; border: 3px solid rgba(255,244,226,.65); background: rgba(46,22,10,.22); display: none; }
 .bw-stick i { position: absolute; left: 31px; top: 31px; width: 50px; height: 50px; border-radius: 50%; background: #d8321f; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.3); }
-.bw-cine .bw-meter, .bw-cine .bw-hint { opacity: 0 !important; }
-.bw-load { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; gap: 18px; justify-items: center; background: radial-gradient(120% 90% at 30% 20%, #7a4526, #2a1a12 70%); color: #ffe9c9; font-weight: 700; font-size: 15px; transition: opacity .7s; }
-.bw-load.gone { opacity: 0; pointer-events: none; }
-.bw-load .bricks { display: flex; gap: 6px; align-items: flex-end; height: 44px; }
-.bw-load .bricks i { width: 30px; height: 18px; border-radius: 3px; background: var(--c); position: relative; animation: bw-drop 1.2s infinite ease-in; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
-.bw-load .bricks i::before { content: ''; position: absolute; top: -5px; left: 5px; width: 8px; height: 5px; border-radius: 3px 3px 0 0; background: inherit; box-shadow: 12px 0 0 var(--c); }
-@keyframes bw-drop { 0% { transform: translateY(-26px); opacity: 0; } 35%, 80% { transform: translateY(0); opacity: 1; } 100% { opacity: 0; } }
+.bw-look { left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-size: 12.5px; background: rgba(46,22,10,.5); padding: 6px 12px 6px 10px; border-radius: 8px; opacity: 0; transition: opacity .5s; }
+.bw-look i { width: 11px; height: 16px; border: 2px solid #fff4e2; border-radius: 7px; position: relative; }
+.bw-look i::before { content: ''; position: absolute; left: 50%; top: 2px; width: 2px; height: 4px; margin-left: -1px; border-radius: 1px; background: #fff4e2; }
+.bw-cine .bw-meter, .bw-cine .bw-hint, .bw-cine .bw-look { opacity: 0 !important; }
 @media (max-width: 560px) { .bw-btn { width: 44px; height: 44px; } .bw-row i { width: 9px; } .bw-hint { font-size: 12.5px; bottom: calc(12px + env(safe-area-inset-bottom)); } }
 @media (max-height: 480px) { .bw-hint { left: auto; right: calc(12px + env(safe-area-inset-right)); transform: none; font-size: 11.5px; max-width: 40vw; width: auto; } }
 `;
@@ -76,8 +74,11 @@ export function createHUD({ onAction, touch }) {
 
   const hint = el('bw bw-hint', touch
     ? 'drag on the left to drive<br>drag on the right to look around'
-    : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · drag to look<br><kbd>C</kbd> cinematic tour · <kbd>R</kbd> build again · <kbd>M</kbd> sound');
+    : '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive · <span>click to look around</span><br><kbd>C</kbd> cinematic tour · <kbd>R</kbd> build again · <kbd>M</kbd> sound');
   let hintTimer = 11;
+  // stays on screen whenever the mouse is free, once the longer hint has gone
+  const lookHint = touch ? null : el('bw bw-look', '<i></i><span>click to look around</span>');
+  let locked = false;
 
   const stickEl = el('bw bw-stick', '<i></i>');
   const knob = stickEl.firstChild;
@@ -101,6 +102,14 @@ export function createHUD({ onAction, touch }) {
       if (driving) hintTimer = Math.min(hintTimer, 2.5);
       hintTimer -= dt;
       hint.style.opacity = hintTimer > 0 ? '1' : '0';
+      if (lookHint) lookHint.style.opacity = hintTimer < -0.5 && !locked ? '0.9' : '0';
+    },
+    setLock({ on, failed, supported }) {
+      locked = on;
+      if (!lookHint) return;
+      const words = on ? 'Esc frees the mouse' : failed || !supported ? 'drag to look around' : 'click to look around';
+      lookHint.lastChild.textContent = words;
+      hint.querySelector('span').textContent = words;
     },
     setCinematic(v) {
       cine.setAttribute('aria-pressed', String(v));
@@ -109,26 +118,7 @@ export function createHUD({ onAction, touch }) {
     setSound(v) { sound.setAttribute('aria-pressed', String(v)); },
     toggle() {
       visible = !visible;
-      for (const d of [meter, buttons, hint]) d.style.display = visible ? '' : 'none';
-    },
-  };
-}
-
-export function createLoader() {
-  const style = document.createElement('style');
-  style.textContent = CSS;
-  document.head.appendChild(style);
-  const d = document.createElement('div');
-  d.className = 'bw-load';
-  d.innerHTML = '<div class="bricks"><i style="--c:#d8321f"></i><i style="--c:#f4bc16;animation-delay:.15s"></i><i style="--c:#1565c0;animation-delay:.3s"></i><i style="--c:#4aa63c;animation-delay:.45s"></i></div><div>tipping out the bricks…</div>';
-  document.body.appendChild(d);
-  return {
-    done() {
-      d.classList.add('gone');
-      setTimeout(() => d.remove(), 900);
-    },
-    fail(message) {
-      d.lastChild.textContent = message;
+      for (const d of [meter, buttons, hint, lookHint]) if (d) d.style.display = visible ? '' : 'none';
     },
   };
 }

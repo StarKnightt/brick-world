@@ -10,7 +10,7 @@ const value = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const shots = value('shots', '0,1,2,3,4,5').split(',').map(Number);
+const asked = value('shots', '');
 const times = value('times', '1,3.5,6.5,9.8').split(',').map(Number);
 const [width, height] = value('size', '640x360').split('x').map(Number);
 const out = path.join(root, '.shots', 'story');
@@ -20,6 +20,8 @@ const { url } = await serve();
 const { page, errors } = await launch({ width, height });
 await open(page, `${url}?nostar&hud=0&capture&quality=high`, errors);
 await page.evaluate(([w, h]) => window.__capture.setup(w, h, 2), [width, height]);
+const count = await page.evaluate(() => window.__game.director.count);
+const shots = asked ? asked.split(',').map(Number) : [...Array(count).keys()];
 
 const files = [];
 for (const index of shots) {
