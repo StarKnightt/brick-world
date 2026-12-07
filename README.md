@@ -207,9 +207,9 @@ them while a game shared the card; neither of these runs had one.
 
 ## What is not good enough yet
 
-- **Loading can hold still for a moment.** On the live page the loading screen stopped drawing for
-  about a second and a half while the first shaders compiled, in a headless test browser. The local
-  file paused for a third of that, and why they differ is not known.
+- **Loading can hold still for a moment.** In 11 loads of the live page in a headless test browser,
+  the loading screen once stopped drawing for 1.3 s while the first shaders compiled. The other loads
+  paused for 0.6 s at most. Why the long hold happens only sometimes is not known.
 - **Phones were only emulated.** The touch controls and layouts were tested in Chromium's phone mode
   on the desktop card. No frame rate has been measured on a real phone.
 - **Old stalls are not explained.** Some earlier timing runs of the tour stalled for up to 1.5 s. Two
