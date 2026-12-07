@@ -86,7 +86,7 @@ right side to look. The three brick buttons do the rest.
 
 | Shot | What happens in it |
 |---|---|
-| Over the table | A high flight across the finished town, the train running its loop |
+| Over the table | A high flight across the finished town, the train running along the front |
 | Fly down | From high above into the main street, whose houses finish as the camera arrives |
 | First bricks | A macro of one house going up course by course, then its neighbour and the street furniture |
 | Wheel height | Low and close behind the red car, each house going up just ahead of it |
@@ -94,7 +94,7 @@ right side to look. The three brick buttons do the rest.
 | Park | A fountain, then trees, benches and flower beds drop into the green, and two houses behind |
 | Station | The platform and station building assemble, and the train rolls in |
 | Harbour | The pier lays itself over the water and the lighthouse stacks up |
-| Whole table | The camera climbs as a ring of building sweeps out across the table |
+| Whole table | The camera climbs as a ring of building sweeps out across the table, and the train comes round the near side |
 
 ![The red car on the lake road, little people waving](media/03-lake-road.webp)
 
@@ -151,6 +151,8 @@ is one gather at half resolution or less, where a sample only counts if its own 
 reach the pixel, so sharp bricks keep clean edges against a soft room. A light grade keeps shadows cool
 against the warm sun.
 
+![Low behind the red car, the room soft beyond it](media/09-wheel-height.webp)
+
 ### Light and water
 
 One low sun casts the shadows, with the shadow map snapped to whole texels so edges do not crawl.
@@ -182,11 +184,24 @@ tool and not the cost of the game. What it does show is that frames arrive well 
 60 fps screen allows. The widest shot of the tour draws the most: 444 draw calls and 8.9 million
 triangles.
 
-**The cinematic tour is less settled.** Its six shots were timed several times on the same machine.
-Every shot had at least one run with a 5 ms median and no more than one frame over 20 ms, but other
-runs showed stalls as long as 1.5 s, in different shots each time. Some of that testing shared the
-card with a game, but not all of it, and the cause has not been found. For that reason there is no
-tour table here. `node tools/perf.mjs --tour` prints one.
+**The cinematic tour** (`node tools/perf.mjs --tour`) was timed twice, back to back, on 2026-12-08
+with no game or recording running. Times are in milliseconds, first run / second run:
+
+| Shot | Median | 99th percentile | Worst frame | Frames over 20 ms |
+|---|---|---|---|---|
+| Over the table | 5.1 / 10.0 | 15.1 / 20.0 | 20.1 / 30.0 | 1 / 4 |
+| Fly down | 5.0 / 5.1 | 15.0 / 10.1 | 20.1 / 15.0 | 1 / 0 |
+| First bricks | 5.0 / 5.0 | 5.1 / 5.2 | 5.4 / 25.0 | 0 / 1 |
+| Wheel height | 5.0 / 5.0 | 5.1 / 5.2 | 25.0 / 10.0 | 2 / 0 |
+| Lake road | 5.0 / 5.0 | 5.1 / 10.0 | 10.1 / 24.9 | 0 / 1 |
+| Park | 5.0 / 5.0 | 9.9 / 10.2 | 10.1 / 15.1 | 0 / 0 |
+| Station | 5.0 / 5.0 | 5.1 / 10.1 | 10.0 / 15.0 | 0 / 0 |
+| Harbour | 5.0 / 5.0 | 5.1 / 10.1 | 10.0 / 10.2 | 0 / 0 |
+| Whole table | 5.0 / 5.0 | 10.1 / 14.9 | 10.2 / 20.1 | 0 / 2 |
+
+That is 4 frames over 20 ms out of 16,507 in the first run and 8 out of 15,243 in the second. The wide
+flights over the whole town are the heaviest. Earlier timing runs had shown stalls as long as 1.5 s,
+some of them while a game shared the card; neither of these runs had one.
 
 ![The whole table from above](media/07-whole-table.webp)
 
@@ -194,8 +209,8 @@ tour table here. `node tools/perf.mjs --tour` prints one.
 
 - **Phones were only emulated.** The touch controls and layouts were tested in Chromium's phone mode
   on the desktop card. No frame rate has been measured on a real phone.
-- **Unexplained stalls** turned up in some timing runs of the tour (see above). They need a quiet
-  machine and a profiler.
+- **Old stalls are not explained.** Some earlier timing runs of the tour stalled for up to 1.5 s. Two
+  runs on an idle card did not repeat it, but the cause was never pinned down.
 - Only Chromium on Windows was tested. Safari and Firefox were not.
 - The room holds up only because it is out of focus. In the high shots it reads as soft blocks of
   colour.
@@ -209,6 +224,8 @@ tour table here. `node tools/perf.mjs --tour` prints one.
 - The town is one fixed layout. It rebuilds itself, but it does not grow somewhere new.
 
 ## The film
+
+![High over the town, the train running along the front of the table](media/08-flyover.webp)
 
 `pnpm video` records the nine shots as separate clips into `media/cinematic/`, and cuts a 60-second
 film from them that ends on the reveal, with no screen recording. Each frame is drawn at 3840×2160 and scaled to 1920×1080 while the town

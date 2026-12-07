@@ -36,10 +36,11 @@ export const SHOTS = [
     setup(w) {
       w.prebuild(() => true);
       w.car.drivePath(ROAD_LOOP, 15, 20, 2.4);
-      w.rollTrain(100, 11);
+      // along the near side of the loop, in front of the town
+      w.rollTrain(361, 11);
     },
     position: spline([v(108, 58, 78), v(66, 66, 112), v(-6, 66, 122), v(-78, 54, 96)]),
-    target: spline([v(12, 0, -6), v(4, 0, -4), v(-10, 0, -2), v(-22, 0, -4)]),
+    target: spline([v(12, 0, 10), v(4, 0, 12), v(-10, 0, 14), v(-22, 0, 12)]),
     fov: [38, 36],
     focus: (w) => w.camera.position.distanceTo(w.point.set(-4, 3, 2)),
   },
@@ -219,7 +220,8 @@ export const SHOTS = [
       w.prebuild(around(-14, 14, 26));
       w.prebuild((s) => s.kind === 'ground' && Math.hypot(s.bounds.x + 10, s.bounds.z - 8) < 42);
       w.car.drivePath(ROAD_LOOP, 18, 8, 2.4);
-      w.train.reset(STATION_S, 4);
+      // comes round the near side as the camera arrives at the whole table
+      w.rollTrain(320, 11);
     },
     // a ring of building that sweeps outwards from the middle of town
     wave: { x: 0, z: 0, from: 20, to: 128, start: 0.2, end: 7.2 },

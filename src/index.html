@@ -133,7 +133,7 @@
     return b;
   };
   var bricks = plan.map(function (p) { return house.appendChild(make(p)); });
-  var placed = 0, waiting = null, label = note.textContent, over = false;
+  var placed = 0, waiting = null, label = note.textContent, over = false, failed = false;
   function drop(count, gap) {
     for (var i = 0; placed < count; placed++, i++) {
       bricks[placed].style.setProperty('--d', (i * gap) + 'ms');
@@ -169,9 +169,10 @@
         setTimeout(function () { root.remove(); }, 1100);
       }, left * gap + 520);
     },
-    // said even with ?hud=0: a blank page would tell nobody anything
+    // said even with ?hud=0: a blank page would tell nobody anything. The first reason given stays.
     fail: function (message) {
-      over = true;
+      if (failed) return;
+      failed = over = true;
       document.documentElement.classList.remove('nohud');
       if (waiting) waiting.remove();
       note.textContent = message;
