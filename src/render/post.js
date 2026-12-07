@@ -91,7 +91,8 @@ export function createPost(renderer, scene, camera, quality) {
   pipeline.outputNode = vec4(graded.mul(mix(float(1), float(0.68), smoothstep(0.3, 0.74, d))).mul(lens.exposure), 1);
 
   function resize(width, height) {
-    lens.bokeh.value = Math.max(6, (19 * height) / 1080);
+    // a tall phone screen sizes the blur by its width, or the discs come out huge and ragged
+    lens.bokeh.value = Math.max(6, (19 * Math.min(height, width * 1.2)) / 1080);
     texel.value.set(1 / width, 1 / height);
     // very large targets blur on a smaller copy, so the samples stay close enough together
     const scale = height > 1500 ? 0.34 : 0.5;

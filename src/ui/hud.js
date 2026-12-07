@@ -8,7 +8,7 @@ const CSS = `
 .bw-row i::before { content: ''; position: absolute; left: 3px; top: -3px; width: 7px; height: 3px; border-radius: 2px 2px 0 0; background: inherit; }
 .bw-row i.on { background: var(--c); }
 .bw-buttons { right: calc(12px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); display: flex; gap: 10px; }
-.bw-btn { pointer-events: auto; width: 46px; height: 42px; border: 0; border-radius: 7px; cursor: pointer; position: relative; display: grid; place-items: center; background: var(--c); color: #fff;
+.bw-btn { pointer-events: auto; width: 46px; height: 44px; border: 0; border-radius: 7px; cursor: pointer; position: relative; display: grid; place-items: center; background: var(--c); color: #fff;
   box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -4px 0 rgba(0,0,0,.22), 0 4px 10px rgba(30,10,0,.35); transition: transform .08s; padding: 0; }
 .bw-btn::before, .bw-btn::after { content: ''; position: absolute; top: -5px; width: 13px; height: 5px; border-radius: 3px 3px 0 0; background: var(--c); box-shadow: inset 0 2px 0 rgba(255,255,255,.35); }
 .bw-btn::before { left: 7px; } .bw-btn::after { right: 7px; }
@@ -29,7 +29,7 @@ const CSS = `
 .bw-load .bricks i { width: 30px; height: 18px; border-radius: 3px; background: var(--c); position: relative; animation: bw-drop 1.2s infinite ease-in; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
 .bw-load .bricks i::before { content: ''; position: absolute; top: -5px; left: 5px; width: 8px; height: 5px; border-radius: 3px 3px 0 0; background: inherit; box-shadow: 12px 0 0 var(--c); }
 @keyframes bw-drop { 0% { transform: translateY(-26px); opacity: 0; } 35%, 80% { transform: translateY(0); opacity: 1; } 100% { opacity: 0; } }
-@media (max-width: 560px) { .bw-btn { width: 44px; height: 40px; } .bw-row i { width: 9px; } .bw-hint { font-size: 12.5px; bottom: calc(12px + env(safe-area-inset-bottom)); } }
+@media (max-width: 560px) { .bw-btn { width: 44px; height: 44px; } .bw-row i { width: 9px; } .bw-hint { font-size: 12.5px; bottom: calc(12px + env(safe-area-inset-bottom)); } }
 @media (max-height: 480px) { .bw-hint { left: auto; right: calc(12px + env(safe-area-inset-right)); transform: none; font-size: 11.5px; max-width: 40vw; width: auto; } }
 `;
 

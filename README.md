@@ -113,7 +113,7 @@ right side to look. The three brick buttons do the rest.
   the wooden table.
 - **Sound:** snapping clicks timed to each landing, a soft marimba tune, birds, room tone, the engine,
   the train and the lake, synthesised with Web Audio.
-- About 4,900 lines of JavaScript in `src/`, blank and comment lines aside.
+- About 5,000 lines of JavaScript in `src/`, blank and comment lines aside.
 
 ![Trees, a fountain and benches in the park](media/04-park.webp)
 
@@ -159,7 +159,30 @@ mirror.
 
 ## Performance
 
-PERF_TABLE
+Measured on 2026-12-07 on an RTX 4060 with a Ryzen 5 7600X, at 1920×1080 on the high setting, in
+headless Chromium on WebGPU, on a desktop with other applications open. `pnpm perf` holds real keys
+down for a 26-second lap of the road while the town builds:
+
+| Drive lap | Result |
+|---|---|
+| Frames | 5,074 |
+| Average | 196 fps |
+| Median frame | 5.0 ms |
+| 99th percentile | 10.0 ms |
+| Worst frame | 25.0 ms |
+| Frames over 20 ms | 1 |
+| Draw calls / triangles | up to 318 / 7.1 million |
+
+This browser tops out near 200 fps (an empty page also reads 5 ms), so the median is a ceiling of the
+tool and not the cost of the game. What it does show is that frames arrive well inside the 16.7 ms a
+60 fps screen allows. The widest shot of the tour draws the most: 444 draw calls and 8.9 million
+triangles.
+
+**The cinematic tour is less settled.** Its six shots were timed several times on the same machine.
+Every shot had at least one run with a 5 ms median and no more than one frame over 20 ms, but other
+runs showed stalls as long as 1.5 s, in different shots each time. Some of that testing shared the
+card with a game, but not all of it, and the cause has not been found. For that reason there is no
+tour table here. `node tools/perf.mjs --tour` prints one.
 
 ![The whole table from above](media/07-whole-table.webp)
 
@@ -167,6 +190,8 @@ PERF_TABLE
 
 - **Phones were only emulated.** The touch controls and layouts were tested in Chromium's phone mode
   on the desktop card. No frame rate has been measured on a real phone.
+- **Unexplained stalls** turned up in some timing runs of the tour (see above). They need a quiet
+  machine and a profiler.
 - Only Chromium on Windows was tested. Safari and Firefox were not.
 - The room holds up only because it is out of focus. In the high shots it reads as soft blocks of
   colour.
@@ -189,13 +214,13 @@ are not in the repository.
 
 ## Tools
 
-The capture and test tools drive the real game in headless Chromium and stop if they are not on the
-NVIDIA GPU. They were written for Windows. Install their browser once with
+The capture and test tools drive the real game in Chromium (headless, except `pnpm check`, which
+opens a window) and stop if they are not on the NVIDIA GPU. They were written for Windows. Install their browser once with
 `pnpm exec playwright install chromium`; recording also needs ffmpeg with NVENC on the PATH.
 
 | Command | What it does |
 |---|---|
-| `pnpm check` | The [world-taste](https://github.com/StarKnightt/world-taste) check: fixed cameras set beside reference photos, in `.world-check/`. The photos are not in the repository |
+| `pnpm check` | The [world-taste](https://github.com/StarKnightt/world-taste) check: fixed cameras set beside reference photos, in `.world-check/`. Needs a clone of it next to this folder, and your own photos in `refs/` |
 | `pnpm perf` | Drives a lap with real key presses, times the frames, then tests walls, water and table edges |
 | `pnpm video` | Records the clips and the cut |
 | `node tools/media.mjs` | Cuts the pictures on this page from the clips |
